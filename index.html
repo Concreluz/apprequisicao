@@ -4,47 +4,102 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="imagens/favicon.png" type="image/png">
+    <link rel="preconnect" href="https://script.google.com" crossorigin>
+    <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
     <title>Solicitação de Compras</title>
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-QHR36DM93V"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-QHR36DM93V');
+    </script>
+
     <style>
         /* Tipografia Apple e Fundo com Gradiente Suave Concreluz */
         * { box-sizing: border-box; }
-        body { 
-            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
-            background-color: #d1d1d1; 
-            background-image: 
-                url("imagens/LogoConcreluz.jpeg"),
-                radial-gradient(circle at 10% 10%, rgba(230, 92, 0, 0.432), transparent 40%),
-                radial-gradient(ellipse at 50% 50%, rgba(240, 88, 0, 0.452), transparent 40%),
-                radial-gradient(circle at 90% 90%, rgba(0, 0, 0, 0.452), transparent 40%);
-            background-size: 190px auto, auto, auto, auto;
-            background-attachment: fixed;
-            background-repeat: no-repeat;
-            background-position:bottom;
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #d1d1d1;
             margin: 0;
             padding-bottom: 35px;
             padding-top: 15px;
             color: #1d1d1f;
             min-height: 100vh;
+            position: relative;
+        }
+
+        /* Camada fixa isolada na GPU: elimina repaints de background-attachment: fixed ao rolar */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background-color: #d1d1d1;
+            background-image:
+                url("imagens/LogoConcreluz.jpeg"),
+                radial-gradient(circle at 10% 10%, rgba(230, 92, 0, 0.432), transparent 40%),
+                radial-gradient(ellipse at 50% 50%, rgba(240, 88, 0, 0.452), transparent 40%),
+                radial-gradient(circle at 90% 90%, rgba(0, 0, 0, 0.452), transparent 40%);
+            background-size: 190px auto, auto, auto, auto;
+            background-repeat: no-repeat;
+            background-position: bottom;
+            transform: translateZ(0);
         }
 
         /* Container Principal */
-        .container { 
-            max-width: 850px; 
-            margin: 0 auto; 
-            background: rgba(151, 151, 151, 0.507); 
-            backdrop-filter: blur(24px) saturate(180%); 
-            -webkit-backdrop-filter: blur(24px) saturate(180%);
-            padding: 35px; 
-            border-radius: 24px; 
+        .container {
+            max-width: 850px;
+            margin: 0 auto;
+            background: rgba(165, 165, 165, 0.56);
+            backdrop-filter: blur(16px) saturate(150%);
+            -webkit-backdrop-filter: blur(16px) saturate(150%);
+            padding: 35px;
+            border-radius: 24px;
             border: 1px solid rgba(255, 255, 255, 0.6);
-            box-shadow: 0 10px 40px rgba(0,0,0,0.06); 
+            box-shadow: 0 10px 40px rgba(0,0,0,0.06);
         }
-        
+
         h2 { font-weight: 700; letter-spacing: -0.5px; margin-top: 0; margin-bottom: 25px; }
+
+        .header-lista {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .header-lista h2 { margin-bottom: 0; }
+        .status-sync-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            color: #333;
+            font-weight: 600;
+        }
+        .btn-atualizar {
+            background: rgba(255, 255, 255, 0.55);
+            color: #1d1d1f;
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            padding: 7px 13px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: inherit;
+            transition: background-color 0.2s ease, transform 0.2s ease;
+        }
+        .btn-atualizar:hover { background: rgba(255, 255, 255, 0.85); }
+        .btn-atualizar:disabled { opacity: 0.65; cursor: default; }
 
         /* Navbar */
         .navbar { display: flex; gap: 10px; margin-bottom: 30px; background: rgba(29, 29, 31, 0.06); padding: 6px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.4); }
-        .nav-btn { flex: 1; background: transparent; color: #1d1d1f; border: none; padding: 10px 15px; cursor: pointer; font-size: 15px; font-weight: 600; border-radius: 12px; transition: all 0.3s ease; }
+        .nav-btn { flex: 1; background: transparent; color: #1d1d1f; border: none; padding: 10px 15px; cursor: pointer; font-size: 15px; font-weight: 600; border-radius: 12px; transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease; }
         .nav-btn:hover { background: rgba(255, 255, 255, 0.5); }
         .nav-btn.active { background: #e65c00; color: white; box-shadow: 0 4px 12px rgba(230, 92, 0, 0.3); }
 
@@ -53,19 +108,19 @@
         /* Formulários */
         .form-group { margin-bottom: 20px; }
         label { display: block; margin-bottom: 8px; font-weight: 600; color: #1d1d1f; font-size: 14px; }
-        input, select, textarea { width: 100%; padding: 12px 14px; background: rgba(255, 255, 255, 0.7); border: 1px solid rgba(255, 255, 255, 0.9); border-radius: 14px; font-size: 15px; color: #1d1d1f; transition: all 0.3s ease; font-family: inherit; }
+        input, select, textarea { width: 100%; padding: 12px 14px; background: rgba(255, 255, 255, 0.7); border: 1px solid rgba(255, 255, 255, 0.9); border-radius: 14px; font-size: 15px; color: #1d1d1f; transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease; font-family: inherit; }
         input:focus, select:focus, textarea:focus { outline: none; border-color: #e65c00; background: #ffffff; box-shadow: 0 0 0 4px rgba(230, 92, 0, 0.15); }
-        #inputPesquisa { width: 75%;}
-        #filtroPesquisa { width: 25%;}
+        #inputPesquisa { width: 75%; }
+        #filtroPesquisa { width: 25%; }
 
         /* Botões */
-        .btn { padding: 14px 20px; background: #e65c00; color: white; border: none; border-radius: 14px; cursor: pointer; font-weight: 600; font-size: 16px; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(230, 92, 0, 0.25); }
+        .btn { padding: 14px 20px; background: #e65c00; color: white; border: none; border-radius: 14px; cursor: pointer; font-weight: 600; font-size: 16px; transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease; box-shadow: 0 4px 15px rgba(230, 92, 0, 0.25); }
         .btn:hover { background: #cc5200; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255, 255, 255, 0.35); }
-        .btn-remover { background: rgba(220, 53, 69, 0.1); color: #dc3545; border: none; padding: 6px 12px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 700; transition: 0.2s; }
+        .btn-remover { background: rgba(220, 53, 69, 0.1); color: #dc3545; border: none; padding: 6px 12px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 700; transition: background-color 0.2s ease, color 0.2s ease; }
         .btn-remover:hover { background: #dc3545; color: white; }
-        .btn-anexo { display: inline-block; background: rgba(0, 89, 179, 0.164); color: #004da0; text-decoration: none; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.171); padding: 6px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; margin-left: 10px; margin-top: 10px ;transition: 0.2s; }
+        .btn-anexo { display: inline-block; background: rgba(0, 89, 179, 0.164); color: #004da0; text-decoration: none; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.171); padding: 6px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; margin-left: 10px; margin-top: 10px; transition: background-color 0.2s ease, color 0.2s ease; }
         .btn-anexo:hover { background: #007bff9d; box-shadow: 0 10px 25px rgba(255, 255, 255, 0.61); color: white; }
-        .btn-medidas-modelos{ padding: 14px 20px; background: #3d45b4; color: white; border: none; border-radius: 14px; cursor: pointer; font-weight: 600; font-size: 16px; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(230, 92, 0, 0.25); }
+        .btn-medidas-modelos { padding: 14px 20px; background: #3d45b4; color: white; border: none; border-radius: 14px; cursor: pointer; font-weight: 600; font-size: 16px; transition: background-color 0.2s ease, transform 0.2s ease; box-shadow: 0 4px 15px rgba(230, 92, 0, 0.25); }
         .btn-pr { background: #be1d00; }
         .btn-pr:hover { background: #a01800; }
 
@@ -74,29 +129,38 @@
         .item-row { display: flex; gap: 10px; margin-bottom: 10px; }
         .item-list { margin-top: 10px; list-style: none; padding: 0; }
         .item-list li { background: rgba(255, 255, 255, 0.65); padding: 12px 16px; border: 1px solid rgba(255, 255, 255, 0.8); border-radius: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.02); }
-        
-        /* Grid de Cards (Histórico Expansível) */
-        .cards-grid { display: grid; grid-template-columns: 1fr; gap: 18px; margin-top: 15px; }
-        .card { background: rgba(255, 255, 255, 0.103); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.8); border-radius: 20px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); transition: transform 0.3s ease, box-shadow 0.3s ease; overflow: hidden; }
-        .card:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(255, 255, 255, 0.5); }
 
-        .c-outros {padding-left: 20px; padding-right: 20px;}
-        
+        /* Grid de Cards (Sem backdrop-filter individual para máxima fluidez de rolagem) */
+        .cards-grid { display: grid; grid-template-columns: 1fr; gap: 18px; margin-top: 15px; }
+        .card {
+            background: rgba(255, 255, 255, 0.24);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+            overflow: hidden;
+        }
+        .card:hover { transform: translateY(-2px); background: rgba(255, 255, 255, 0.32); box-shadow: 0 10px 25px rgba(255, 255, 255, 0.45); }
+
+        .c-outros { padding-left: 20px; padding-right: 20px; }
+
         /* Área Clicável do Card */
-        .card-header { padding: 22px; cursor: pointer; }
-        .card-header h4 { margin: 0 0 10px 0; color: #1d1d1f; font-size: 17px; display: flex; justify-content: space-between; align-items: center;}
+        .card-header { padding: 22px; cursor: pointer; user-select: none; }
+        .card-header h4 { margin: 0 0 10px 0; color: #1d1d1f; font-size: 17px; display: flex; justify-content: space-between; align-items: center; }
         .card-header .status-line { font-size: 14px; color: #444; margin-bottom: 15px; font-weight: 600; display: flex; align-items: center; gap: 5px; }
-        .card-header .footer-line { font-size: 13px; color: #1d1d1f; display: flex; justify-content: space-between; align-items: center; font-weight: 500;}
-        
-        .chevron { transition: transform 0.3s ease; font-size: 14px; color: #888; }
-        
-        /* Área Oculta dos Itens (Expansão) */
-        .card-body { display: none; padding: 0 22px 22px 22px; background: rgba(255, 255, 255, 0.164); border-top: 1px solid rgba(255, 255, 255, 0.6); }
+        .card-header .footer-line { font-size: 13px; color: #1d1d1f; display: flex; justify-content: space-between; align-items: center; font-weight: 500; gap: 10px; flex-wrap: wrap; }
+
+        .chevron { transition: transform 0.25s ease; font-size: 14px; color: #888; display: inline-block; }
+        .card.aberto .chevron { transform: rotate(180deg); }
+
+        /* Área Oculta dos Itens (Expansão sob demanda) */
+        .card-body { display: none; padding: 0 22px 22px 22px; background: rgba(255, 255, 255, 0.2); border-top: 1px solid rgba(255, 255, 255, 0.6); }
+        .card.aberto .card-body { display: block; }
         .tabela-itens { margin-top: 15px; display: flex; flex-direction: column; gap: 8px; }
-        .linha-item { background: rgba(255, 255, 255, 0.281); padding: 12px; border-radius: 12px; display: grid; grid-template-columns: 2fr 0.8fr 1.5fr 1.5fr 1fr 1fr; gap: 10px; align-items: center; font-size: 14px; border: 1px solid rgba(255,255,255,0.9); box-shadow: 0 2px 5px rgba(0,0,0,0.02);}
+        .linha-item { background: rgba(255, 255, 255, 0.42); padding: 12px; border-radius: 12px; display: grid; grid-template-columns: 2fr 0.8fr 1.5fr 1.5fr 1fr 1fr; gap: 10px; align-items: center; font-size: 14px; border: 1px solid rgba(255,255,255,0.9); }
         .linha-item-header { background: transparent; padding: 0 12px; display: grid; grid-template-columns: 2fr 0.8fr 1.5fr 1.5fr 1fr 1fr; gap: 10px; font-size: 12px; font-weight: bold; color: #555; text-transform: uppercase; margin-bottom: 4px; }
-        
-        .badge-status { background: rgba(230, 92, 0, 0.15); color: #cc5200; padding: 4px 8px; border-radius: 6px; font-weight: bold; font-size: 12px; text-align: center; }
+
+        .badge-status { background: rgba(230, 92, 0, 0.15); color: #cc5200; padding: 4px 8px; border-radius: 6px; font-weight: bold; font-size: 12px; text-align: center; display: inline-block; }
 
         /* --- CORES DOS STATUS (Padrão Google Sheets) --- */
         .status-pendente { background-color: #fce5cd !important; color: #b45f06 !important; }
@@ -107,7 +171,40 @@
         .status-cancelado { background-color: #b30000 !important; color: white !important; }
         .status-padrao { background-color: rgba(230, 92, 0, 0.15); color: #cc5200; }
 
-        .ajudabtn{
+        /* Skeleton Loading (Carregamento inicial elegante) */
+        @keyframes pulsoSkeleton {
+            0%, 100% { opacity: 0.55; }
+            50% { opacity: 0.9; }
+        }
+        .skeleton-card {
+            background: rgba(255, 255, 255, 0.28);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            border-radius: 20px;
+            padding: 22px;
+            animation: pulsoSkeleton 1.3s ease-in-out infinite;
+        }
+        .sk-line { background: rgba(29, 29, 31, 0.12); border-radius: 8px; height: 14px; margin-bottom: 12px; }
+        .sk-title { width: 45%; height: 18px; margin-bottom: 14px; }
+        .sk-mid { width: 62%; }
+        .sk-foot { width: 80%; margin-bottom: 0; }
+
+        /* Paginação / Carregar mais */
+        .paginacao-wrap { text-align: center; margin-top: 18px; }
+        .btn-carregar-mais {
+            background: rgba(255, 255, 255, 0.65);
+            color: #1d1d1f;
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            padding: 11px 22px;
+            border-radius: 14px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            font-family: inherit;
+            transition: background-color 0.2s ease;
+        }
+        .btn-carregar-mais:hover { background: rgba(255, 255, 255, 0.9); }
+
+        .ajudabtn {
             position: fixed;
             bottom: 80px;
             right: 15px;
@@ -127,7 +224,7 @@
             align-items: center;
             box-shadow: 0 4px 15px rgba(0,0,0,0.2);
             z-index: 9999;
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
         }
         .btn-ajuda-float:hover {
             transform: scale(1.1);
@@ -145,46 +242,37 @@
             justify-content: left;
             padding-bottom: 20px;
             gap: 10px;
+            flex-wrap: wrap;
         }
 
         @media (max-width: 768px) {
+            .container { padding: 20px; }
             .linha-item, .linha-item-header { grid-template-columns: 1fr; gap: 5px; }
-            .linha-item-header { display: none; } /* Oculta cabeçalho em telas pequenas */
+            .linha-item-header { display: none; }
             .linha-item { padding: 15px; }
             .linha-item div::before { content: attr(data-label) ": "; font-weight: bold; color: #555; }
-            .ajudabtn{
+            .ajudabtn {
                 position: fixed;
                 bottom: 57px;
                 right: 12px;
             }
-            .btn-ajuda-float{
+            .btn-ajuda-float {
                 position: fixed;
                 bottom: 14px;
                 right: 40px;
             }
-            /* Ajuste para o formulário de uniformes em telas pequenas */
-            #linhaItemUniforme { flex-direction: column; }
+            #linhaItemUniformeRow { flex-direction: column; }
             #qtdItemUniforme { width: 100% !important; }
         }
 
         #loading { display: none; margin-top: 15px; color: #e65c00; font-weight: 600; text-align: center; }
         .search-bar { display: flex; gap: 12px; margin-bottom: 25px; }
         @media (max-width: 600px) {
-            .search-bar { flex-direction: column; } 
+            .search-bar { flex-direction: column; }
+            #inputPesquisa, #filtroPesquisa { width: 100%; }
         }
     </style>
 </head>
-
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-QHR36DM93V"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-QHR36DM93V');
-</script>
-
 <body>
 
 <div class="container">
@@ -195,9 +283,15 @@
     </div>
 
     <div id="telaLista">
-        <h2>Requisições Recentes</h2>
+        <div class="header-lista">
+            <h2>Requisições Recentes</h2>
+            <div class="status-sync-wrap">
+                <span id="contadorRequisicoes"></span>
+                <button type="button" class="btn-atualizar" id="btnAtualizarLista" onclick="carregarDados(true)">↻ Atualizar</button>
+            </div>
+        </div>
         <div class="search-bar">
-            <input type="text" id="inputPesquisa" placeholder="Pesquisar requisição, itens ou comprador..." oninput="filtrarRequisicoes()">
+            <input type="text" id="inputPesquisa" placeholder="Pesquisar requisição, itens ou comprador..." oninput="agendarFiltroRequisicoes()">
             <select id="filtroPesquisa" onchange="filtrarRequisicoes()">
                 <option value="todos">Todos os campos</option>
                 <option value="id">Nº Requisição</option>
@@ -205,13 +299,15 @@
                 <option value="solicitante">Solicitante</option>
             </select>
         </div>
-        <div class="cards-grid" id="cardsContainer">Carregando solicitações...</div>
+        <div class="cards-grid" id="cardsContainer"></div>
+        <div id="sentinelaScroll" class="paginacao-wrap escondido">
+            <button type="button" class="btn-carregar-mais" id="btnCarregarMais" onclick="carregarMaisCards()">Carregar mais requisições</button>
+        </div>
     </div>
 
     <div id="telaNova" class="escondido">
         <h2>Criar Requisição</h2>
         <form id="requisicaoForm">
-            <!-- (Manter os mesmos selects de Unidade, Solicitante, Tipo e Grupo idênticos ao código anterior) -->
             <div class="form-group">
                 <label>Unidade</label>
                 <select id="unidade" required>
@@ -330,7 +426,7 @@
                 </div>
 
                 <div id="linhaItemUniforme" class="escondido" style="display: flex; flex-direction: column; gap: 10px;">
-                    <div style="display: flex; gap: 10px; width: 100%;">
+                    <div id="linhaItemUniformeRow" style="display: flex; gap: 10px; width: 100%;">
                         <select id="nomeItemUniforme" style="flex: 2;">
                             <option value="">Selecione a peça...</option>
                             <option value="CAMISETA OPERACIONAL M/L 1B SILK C/FAIXA/CINZA">CAMISETA OPERACIONAL M/L 1B SILK C/FAIXA/CINZA</option>
@@ -347,7 +443,7 @@
                             <option value="CALÇA JEANS C/LOGO, C/ FAIXA REFLETIVA NAS PERNAS">CALÇA JEANS C/LOGO, C/ FAIXA REFLETIVA NAS PERNAS</option>
                             <option value="CALÇA JEANS S/LOGO, S/ FAIXA REFLETIVA NAS PERNAS">CALÇA JEANS S/LOGO, S/ FAIXA REFLETIVA NAS PERNAS</option>
                         </select>
-                        
+
                         <select id="tamanhoUniforme" style="flex: 1;">
                             <option value="">Tamanho...</option>
                             <optgroup label="Letras(Camisas e Camisetas)">
@@ -418,15 +514,15 @@
             </div>
             <div class="form-group items-container">
                 <label>Anexos (Opcional - Máx. 10MB no total)</label>
-                
+
                 <input type="file" id="arquivoAnexo" accept=".pdf, image/png, image/jpeg, image/jpg" multiple style="display: none;">
-                
+
                 <button type="button" class="btn" id="btnAdicionarAnexo" style="background: #007aff; margin-bottom: 5px; box-shadow: 0 4px 15px rgba(0, 122, 255, 0.25);">
                     Adicionar Anexo
                 </button>
-                
+
                 <small style="color: #666; display: block; margin-top: 5px; font-size: 13px;">Formatos aceitos: PDF, PNG ou JPG.</small>
-                
+
                 <ul class="item-list" id="listaAnexosHTML"></ul>
             </div>
 
@@ -434,6 +530,7 @@
             <div id="loading">Enviando dados e arquivo... NÃO SAIA ATÉ APARECER A CONFIRMAÇÃO DA CRIAÇÃO.</div>
         </form>
     </div>
+
     <div id="telaOutros" class="escondido">
         <h2>Procurando outro formulário?</h2>
         <div class="cards-grid">
@@ -454,7 +551,7 @@
             <div class="card c-outros">
                 <h4>Solicitação de passagens, hotéis e locação de veículos</h4>
                 <div class="btn-block">
-                    <a class="btn btn" href="https://forms.gle/sV3zfyZ6ZV1yMHDfA" target="_blank" style="text-decoration: none;">Ir para formulário</a>
+                    <a class="btn" href="https://forms.gle/sV3zfyZ6ZV1yMHDfA" target="_blank" style="text-decoration: none;">Ir para formulário</a>
                     <a class="btn btn-pr" href="regras e politicas/POLITICA DE VIAGENS CONCRELUZ.pdf" target="_blank" style="text-decoration: none;">Políticas e regras</a>
                 </div>
             </div>
@@ -462,185 +559,141 @@
     </div>
 </div>
 
-<script>
-    const URL_DO_GAS = "https://script.google.com/macros/s/AKfycbzdxtmEazFsE9TIQPKGhnyhrct9noSGgl_2tCebCjPQ_T6QTSjwjDCVqAxTIfAhE5hq/exec"; 
+<div class="ajudabtn"><h4>Ajuda e dúvidas</h4></div>
+<a href="https://wa.me/5567996194026" target="_blank" class="btn-ajuda-float" title="Ajuda e Dúvidas">
+    <svg viewBox="0 0 24 24">
+        <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H5.2L4 17.2V4h16v12z"/>
+        <path d="M7 9h10v2H7zm0-3h10v2H7zm0 6h7v2H7z"/>
+    </svg>
+</a>
 
-    let todasRequisicoes = []; 
-    let tempoUltimaBusca = 0; 
+<script>
+    const URL_DO_GAS = "https://script.google.com/macros/s/AKfycbzdxtmEazFsE9TIQPKGhnyhrct9noSGgl_2tCebCjPQ_T6QTSjwjDCVqAxTIfAhE5hq/exec";
+    const CHAVE_CACHE_LOCAL = "concreluz_requisicoes_cache_v1";
+    const TAMANHO_PAGINA = 30;
+    const INTERVALO_CACHE_MS = 60000;
+
+    let todasRequisicoes = [];
+    let listaAtivaRender = [];
+    let quantidadeRenderizada = 0;
+    let tempoUltimaBusca = 0;
+    let ultimoJsonBruto = "";
+    let buscaEmAndamento = null;
+
+    let itensHistoricoCache = [];
+    let datalistPrecisaAtualizar = false;
+
     let itensMapeados = [];
-    let arquivosSelecionados = []; // Nova memória para os anexos múltiplos
+    let arquivosSelecionados = [];
+    let cardsExpandidos = new Set();
+    let timerDebounceBusca = null;
+
+    // --- HELPERS DE SEGURANÇA E NORMALIZAÇÃO ---
+    const MAPA_ESCAPE = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+    function escaparHTML(valor) {
+        return String(valor == null ? '' : valor).replace(/[&<>"']/g, ch => MAPA_ESCAPE[ch]);
+    }
+
+    function normalizarBusca(texto) {
+        return String(texto == null ? '' : texto)
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase();
+    }
+
+    function formatarDataBR(dataStr) {
+        if (!dataStr) return '--/--/----';
+        const limpo = String(dataStr).split('T')[0];
+        if (limpo.includes('-')) {
+            const partes = limpo.split('-');
+            if (partes.length === 3) return `${partes[2]}/${partes[1]}/${partes[0]}`;
+        }
+        return limpo;
+    }
+
+    function obterClasseCorStatus(statusTexto) {
+        if (!statusTexto) return 'status-padrao';
+        const s = statusTexto.toLowerCase().trim();
+        if (s === 'pendente') return 'status-pendente';
+        if (s === 'aguardando aprovação') return 'status-aguardando';
+        if (s === 'em cotação') return 'status-cotacao';
+        if (s === 'pedido emitido') return 'status-pedido';
+        if (s === 'entregue') return 'status-entregue';
+        if (s === 'cancelado') return 'status-cancelado';
+        return 'status-padrao';
+    }
 
     // --- NAVEGAÇÃO ---
     function mostrarTela(telaAlvo) {
-        // 1. Esconde todas as telas
         document.getElementById('telaNova').classList.add('escondido');
         document.getElementById('telaLista').classList.add('escondido');
         document.getElementById('telaOutros').classList.add('escondido');
-        
-        // 2. Remove a cor laranja de todos os botões
+
         document.getElementById('btnAbaNova').classList.remove('active');
         document.getElementById('btnAbaLista').classList.remove('active');
         document.getElementById('btnAbaOutros').classList.remove('active');
 
-        // 3. Mostra apenas a tela e o botão clicados
-        if(telaAlvo === 'nova') {
+        if (telaAlvo === 'nova') {
             document.getElementById('telaNova').classList.remove('escondido');
             document.getElementById('btnAbaNova').classList.add('active');
+            garantirDatalistPopulado();
         } else if (telaAlvo === 'lista') {
             document.getElementById('telaLista').classList.remove('escondido');
             document.getElementById('btnAbaLista').classList.add('active');
-            carregarDados(); 
+            if (Date.now() - tempoUltimaBusca >= INTERVALO_CACHE_MS) {
+                carregarDados(false);
+            }
         } else if (telaAlvo === 'outros') {
             document.getElementById('telaOutros').classList.remove('escondido');
             document.getElementById('btnAbaOutros').classList.add('active');
         }
     }
 
-    // --- ANIMAÇÃO DE EXPANSÃO DOS CARDS ---
-    function toggleCard(id) {
-        const body = document.getElementById(`body-${id}`);
-        const chev = document.getElementById(`chev-${id}`);
-        if (body.style.display === 'none' || body.style.display === '') {
-            body.style.display = 'block';
-            chev.style.transform = 'rotate(180deg)';
-        } else {
-            body.style.display = 'none';
-            chev.style.transform = 'rotate(0deg)';
+    // Popula o <datalist> somente quando a aba "Criar Nova Requisição" é aberta
+    function garantirDatalistPopulado() {
+        if (!datalistPrecisaAtualizar) return;
+        const datalist = document.getElementById('historicoItens');
+        const opcoes = new Array(itensHistoricoCache.length);
+        for (let i = 0; i < itensHistoricoCache.length; i++) {
+            opcoes[i] = `<option value="${escaparHTML(itensHistoricoCache[i])}"></option>`;
         }
+        datalist.innerHTML = opcoes.join('');
+        datalistPrecisaAtualizar = false;
+    }
+
+    // --- TABELA DE CÓDIGOS DE UNIFORME (O(1)) ---
+    const MAPA_UNIFORMES = {
+        "CAMISETA OPERACIONAL M/L 1B SILK C/FAIXA/CINZA": { PP: "9102", P: "9103", M: "9104", G: "9105", GG: "9106", EG: "9107", EGG07: "9108", EGG08: "9128" },
+        "CAMISETA POLO PRETA MASCULINA": { P: "2645", M: "2646", G: "2647", GG: "2648", EG: "9132" },
+        "CAMISETA POLO LARANJA MASCULINA": { P: "2638", M: "2639", G: "2640", GG: "2641", EG: "9133" },
+        "CAMISETA POLO PRETA BABY LOOK FEMININA": { P: "2630", M: "2631", G: "2632", GG: "2633" },
+        "CAMISETA POLO LARANJA BABY LOOK FEMININA": { P: "7366", M: "2624", G: "2625", GG: "2626" },
+        "CAMISA SOCIAL ADM MASCULINA MANGA LONGA": { PP: "9063", P: "1714", M: "1715", G: "1716", GG: "1717", EG: "1718", EGG07: "9134", EGG08: "9129" },
+        "CAMISA SOCIAL ADM MASCULINA MANGA LONGA C/FAIXA REFLETIVA": { PP: "9101", P: "9095", M: "9096", G: "9097", GG: "9098", EG: "9099", EGG07: "9100" },
+        "CAMISA SOCIAL ADM MASCULINA MANGA CURTA": { PP: "9061", P: "1701", M: "1702", G: "1703", GG: "1704", EG: "1705" },
+        "CAMISA SOCIAL ADM FEMININA MANGA LONGA": { PP: "1707", P: "1708", M: "1709", G: "1710", GG: "1711", EG: "1712" },
+        "CAMISA SOCIAL ADM FEMININA MANGA CURTA": { PP: "1694", P: "1695", M: "1696", G: "1697", GG: "1698", EG: "1699" },
+        "CALÇA JEANS C/LOGO, C/ FAIXA REFLETIVA NAS PERNAS": { "34": "4781", "36": "1578", "38": "1579", "40": "1580", "42": "1581", "44": "1582", "46": "1584", "48": "1585", "50": "1586", "52": "1587", "54": "1588", "56": "1946", "58": "6341", "60": "4553" },
+        "CALÇA JEANS S/LOGO, S/ FAIXA REFLETIVA NAS PERNAS": { "34": "9110", "36": "9111", "38": "9112", "40": "9113", "42": "9114", "44": "9115", "46": "9116", "48": "9117", "50": "9118", "52": "9119", "54": "9120", "56": "9121", "58": "9122" }
+    };
+
+    function obterCodigoUniforme(peca, tamanho) {
+        return (MAPA_UNIFORMES[peca] && MAPA_UNIFORMES[peca][tamanho]) || "S/CÓD";
     }
 
     // --- ALTERAR INPUTS BASEADO NO GRUPO (Lógica do Uniforme) ---
     document.getElementById('grupoMaterial').addEventListener('change', function(e) {
         const linhaPadrao = document.getElementById('linhaItemPadrao');
         const linhaUniforme = document.getElementById('linhaItemUniforme');
-        
+
         if (e.target.value === 'Uniforme') {
             linhaPadrao.classList.add('escondido');
             linhaUniforme.classList.remove('escondido');
         } else {
-            // Se escolher qualquer outra coisa (EPI, Informática, etc.)
             linhaUniforme.classList.add('escondido');
             linhaPadrao.classList.remove('escondido');
         }
     });
-
-    // --- FUNÇÃO PARA DESCOBRIR O CÓDIGO DO UNIFORME ---
-    function obterCodigoUniforme(peca, tamanho) {
-        
-        if (peca === "CAMISETA OPERACIONAL M/L 1B SILK C/FAIXA/CINZA") {
-            if (tamanho === "PP") return "9102";
-            if (tamanho === "P") return "9103";
-            if (tamanho === "M") return "9104";
-            if (tamanho === "G") return "9105";
-            if (tamanho === "GG") return "9106";
-            if (tamanho === "EG") return "9107";
-            if (tamanho === "EGG07") return "9108";
-            if (tamanho === "EGG08") return "9128";
-        }
-        else if (peca === "CAMISETA POLO PRETA MASCULINA") {
-            if (tamanho === "P") return "2645";
-            if (tamanho === "M") return "2646";
-            if (tamanho === "G") return "2647";
-            if (tamanho === "GG") return "2648";
-            if (tamanho === "EG") return "9132";
-        }
-        else if (peca === "CAMISETA POLO LARANJA MASCULINA") {
-            if (tamanho === "P") return "2638";
-            if (tamanho === "M") return "2639";
-            if (tamanho === "G") return "2640";
-            if (tamanho === "GG") return "2641";
-            if (tamanho === "EG") return "9133";
-        }
-        else if (peca === "CAMISETA POLO PRETA BABY LOOK FEMININA") {
-            if (tamanho === "P") return "2630";
-            if (tamanho === "M") return "2631";
-            if (tamanho === "G") return "2632";
-            if (tamanho === "GG") return "2633";
-        }
-        else if (peca === "CAMISETA POLO LARANJA BABY LOOK FEMININA") {
-            if (tamanho === "P") return "7366";
-            if (tamanho === "M") return "2624";
-            if (tamanho === "G") return "2625";
-            if (tamanho === "GG") return "2626";
-        }
-        else if (peca === "CAMISA SOCIAL ADM MASCULINA MANGA LONGA") {
-            if (tamanho === "PP") return "9063";
-            if (tamanho === "P") return "1714";
-            if (tamanho === "M") return "1715";
-            if (tamanho === "G") return "1716";
-            if (tamanho === "GG") return "1717";
-            if (tamanho === "EG") return "1718";
-            if (tamanho === "EGG07") return "9134";
-            if (tamanho === "EGG08") return "9129";
-        }
-        else if (peca === "CAMISA SOCIAL ADM MASCULINA MANGA LONGA C/FAIXA REFLETIVA") {
-            if (tamanho === "PP") return "9101";
-            if (tamanho === "P") return "9095";
-            if (tamanho === "M") return "9096";
-            if (tamanho === "G") return "9097";
-            if (tamanho === "GG") return "9098";
-            if (tamanho === "EG") return "9099";
-            if (tamanho === "EGG07") return "9100";
-        }
-        else if (peca === "CAMISA SOCIAL ADM MASCULINA MANGA CURTA") {
-            if (tamanho === "PP") return "9061";
-            if (tamanho === "P") return "1701";
-            if (tamanho === "M") return "1702";
-            if (tamanho === "G") return "1703";
-            if (tamanho === "GG") return "1704";
-            if (tamanho === "EG") return "1705";
-        }
-        else if (peca === "CAMISA SOCIAL ADM FEMININA MANGA LONGA") {
-            if (tamanho === "PP") return "1707";
-            if (tamanho === "P") return "1708";
-            if (tamanho === "M") return "1709";
-            if (tamanho === "G") return "1710";
-            if (tamanho === "GG") return "1711";
-            if (tamanho === "EG") return "1712";
-        }
-        else if (peca === "CAMISA SOCIAL ADM FEMININA MANGA CURTA") {
-            if (tamanho === "PP") return "1694";
-            if (tamanho === "P") return "1695";
-            if (tamanho === "M") return "1696";
-            if (tamanho === "G") return "1697";
-            if (tamanho === "GG") return "1698";
-            if (tamanho === "EG") return "1699";
-        }
-        else if (peca === "CALÇA JEANS C/LOGO, C/ FAIXA REFLETIVA NAS PERNAS") {
-            if (tamanho === "34") return "4781";
-            if (tamanho === "36") return "1578";
-            if (tamanho === "38") return "1579";
-            if (tamanho === "40") return "1580";
-            if (tamanho === "42") return "1581";
-            if (tamanho === "44") return "1582";
-            if (tamanho === "46") return "1584";
-            if (tamanho === "48") return "1585";
-            if (tamanho === "50") return "1586";
-            if (tamanho === "52") return "1587";
-            if (tamanho === "54") return "1588";
-            if (tamanho === "56") return "1946";
-            if (tamanho === "58") return "6341";
-            if (tamanho === "60") return "4553";
-        }
-        else if (peca === "CALÇA JEANS S/LOGO, S/ FAIXA REFLETIVA NAS PERNAS") {
-            if (tamanho === "34") return "9110";
-            if (tamanho === "36") return "9111";
-            if (tamanho === "38") return "9112";
-            if (tamanho === "40") return "9113";
-            if (tamanho === "42") return "9114";
-            if (tamanho === "44") return "9115";
-            if (tamanho === "46") return "9116";
-            if (tamanho === "48") return "9117";
-            if (tamanho === "50") return "9118";
-            if (tamanho === "52") return "9119";
-            if (tamanho === "54") return "9120";
-            if (tamanho === "56") return "9121";
-            if (tamanho === "58") return "9122";
-        }
-        
-        // Se a peça for "CAMISA PROMOCIONAL" (que não tem na planilha) ou algum tamanho faltante, ele fica sem código.
-        return "S/CÓD"; 
-    }
 
     // --- GESTÃO DE ITENS ---
     function adicionarItem(tipoDaLinha) {
@@ -656,38 +709,32 @@
                 alert("Por favor, selecione a peça, o tamanho e a quantidade do uniforme.");
                 return;
             }
-            
-            // 1. Vai buscar o código usando a função If-Else
+
             const codigoExato = obterCodigoUniforme(peca, tamanho);
-            
-            nome = `|${codigoExato}| ${peca} - Tam: ${tamanho}`; 
-            
-            // 3. Limpa os campos
+            nome = `|${codigoExato}| ${peca} - Tam: ${tamanho}`;
+
             document.getElementById('nomeItemUniforme').value = '';
             document.getElementById('tamanhoUniforme').value = '';
             document.getElementById('qtdItemUniforme').value = '';
             document.getElementById('nomeItemUniforme').focus();
-            
         } else {
-            // Lógica Padrão
-            nome = document.getElementById('nomeItem').value;
+            nome = document.getElementById('nomeItem').value.trim();
             qtd = document.getElementById('qtdItem').value;
-            
+
             if (!nome || !qtd) return;
-            
+
             document.getElementById('nomeItem').value = '';
             document.getElementById('qtdItem').value = '';
             document.getElementById('nomeItem').focus();
         }
 
-        itensMapeados.push({nome: nome, qtd: qtd});
+        itensMapeados.push({ nome, qtd });
         atualizarListaHTML();
     }
 
-    // --- BLOQUEIO DO ENTER (Atualizado para funcionar nos inputs do Uniforme) ---
     document.getElementById('requisicaoForm').addEventListener('keydown', function(e) {
         if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA') {
-            e.preventDefault(); 
+            e.preventDefault();
             if (e.target.id === 'nomeItem' || e.target.id === 'qtdItem') adicionarItem('padrao');
             if (e.target.id === 'qtdItemUniforme' || e.target.id === 'nomeItemUniforme' || e.target.id === 'tamanhoUniforme') adicionarItem('uniforme');
         }
@@ -700,10 +747,9 @@
 
     function atualizarListaHTML() {
         const ul = document.getElementById('listaItensHTML');
-        ul.innerHTML = '';
-        itensMapeados.forEach((item, index) => {
-            ul.innerHTML += `<li><span>${item.nome} <b>(${item.qtd})</b></span><button type="button" class="btn-remover" onclick="removerItem(${index})">X</button></li>`;
-        });
+        ul.innerHTML = itensMapeados.map((item, index) =>
+            `<li><span>${escaparHTML(item.nome)} <b>(${escaparHTML(item.qtd)})</b></span><button type="button" class="btn-remover" onclick="removerItem(${index})">X</button></li>`
+        ).join('');
     }
 
     // --- GESTÃO VISUAL DE MÚLTIPLOS ANEXOS ---
@@ -717,7 +763,7 @@
             arquivosSelecionados.push(files[i]);
         }
         atualizarListaAnexos();
-        this.value = ''; // Limpa o input escondido
+        this.value = '';
     });
 
     function removerAnexo(index) {
@@ -727,21 +773,16 @@
 
     function atualizarListaAnexos() {
         const ul = document.getElementById('listaAnexosHTML');
-        ul.innerHTML = '';
-        arquivosSelecionados.forEach((file, index) => {
+        ul.innerHTML = arquivosSelecionados.map((file, index) => {
             const tamanhoMB = (file.size / (1024 * 1024)).toFixed(2);
-            ul.innerHTML += `
-                <li>
-                    <span> ${file.name} <b>(${tamanhoMB} MB)</b></span>
-                    <button type="button" class="btn-remover" onclick="removerAnexo(${index})" title="Remover anexo">X</button>
-                </li>`;
-        });
+            return `<li><span>${escaparHTML(file.name)} <b>(${tamanhoMB} MB)</b></span><button type="button" class="btn-remover" onclick="removerAnexo(${index})" title="Remover anexo">X</button></li>`;
+        }).join('');
     }
 
     // --- ENVIO DO FORMULÁRIO ---
     document.getElementById('requisicaoForm').addEventListener('submit', async (e) => {
         e.preventDefault();
-        if(itensMapeados.length === 0) { alert('Adicione pelo menos um item!'); return; }
+        if (itensMapeados.length === 0) { alert('Adicione pelo menos um item!'); return; }
         if (!confirm("Confirma o envio desta requisição?")) return;
 
         document.getElementById('btnEnviar').style.display = 'none';
@@ -757,16 +798,15 @@
             aplicacao: document.getElementById('aplicacao').value,
             justificativa: document.getElementById('justificativa').value,
             urgente: document.getElementById('urgente').value,
-            arquivos: [] // Array para os ficheiros
+            arquivos: []
         };
 
         if (arquivosSelecionados.length > 0) {
             let tamanhoTotal = 0;
-            
-            for(let i = 0; i < arquivosSelecionados.length; i++) {
+            for (let i = 0; i < arquivosSelecionados.length; i++) {
                 tamanhoTotal += arquivosSelecionados[i].size;
             }
-            
+
             if (tamanhoTotal > 10 * 1024 * 1024) {
                 alert("O tamanho total dos anexos excede 10MB. Por favor, remova ou comprima alguns ficheiros.");
                 document.getElementById('btnEnviar').style.display = 'block';
@@ -774,208 +814,392 @@
                 return;
             }
 
-            const promessasFicheiros = arquivosSelecionados.map(file => {
-                return new Promise((resolve) => {
-                    const reader = new FileReader();
-                    reader.onload = function(evento) {
-                        resolve({
-                            nome: file.name,
-                            mimeType: file.type,
-                            base64: evento.target.result.split(',')[1]
-                        });
-                    };
-                    reader.readAsDataURL(file);
-                });
-            });
+            const promessasFicheiros = arquivosSelecionados.map(file => new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = function(evento) {
+                    resolve({
+                        nome: file.name,
+                        mimeType: file.type,
+                        base64: evento.target.result.split(',')[1]
+                    });
+                };
+                reader.readAsDataURL(file);
+            }));
 
-            Promise.all(promessasFicheiros).then(arquivosProcessados => {
-                payload.arquivos = arquivosProcessados;
-                enviarParaGAS(payload);
-            });
-            
-        } else {
-            enviarParaGAS(payload);
+            const arquivosProcessados = await Promise.all(promessasFicheiros);
+            payload.arquivos = arquivosProcessados;
         }
+
+        await enviarParaGAS(payload);
     });
 
-    // --- COMUNICAÇÃO COM O GOOGLE APPS SCRIPT ---
     async function enviarParaGAS(payload) {
         try {
             const response = await fetch(URL_DO_GAS, { method: 'POST', body: JSON.stringify(payload) });
             const result = await response.json();
-            
-            if(result.status === "success") {
-                alert(`Requisição enviada com sucesso!`);
+
+            if (result.status === "success") {
+                alert("Requisição enviada com sucesso!");
                 document.getElementById('requisicaoForm').reset();
                 document.getElementById('linhaItemUniforme').classList.add('escondido');
                 document.getElementById('linhaItemPadrao').classList.remove('escondido');
 
-                // Limpa todas as memórias após o sucesso
-                itensMapeados = []; 
-                arquivosSelecionados = []; 
+                itensMapeados = [];
+                arquivosSelecionados = [];
                 atualizarListaHTML();
-                atualizarListaAnexos(); 
-                
-                await carregarDados(true); 
-                mostrarTela('lista'); 
-            } else { alert(`Erro no servidor: ${result.message}`); }
-        } catch (error) { alert("Erro de conexão."); } 
-        finally { document.getElementById('btnEnviar').style.display = 'block'; document.getElementById('loading').style.display = 'none'; }
-    }
+                atualizarListaAnexos();
 
-    // --- HELPERS E FORMATAÇÃO ---
-    function formatarDataBR(dataStr) {
-        if (!dataStr) return '--/--/----';
-        let limpo = String(dataStr).split('T')[0]; 
-        if (limpo.includes('-')) {
-            let partes = limpo.split('-');
-            if (partes.length === 3) return `${partes[2]}/${partes[1]}/${partes[0]}`;
+                mostrarTela('lista');
+                await carregarDados(true);
+            } else {
+                alert(`Erro no servidor: ${result.message}`);
+            }
+        } catch (error) {
+            alert("Erro de conexão.");
+        } finally {
+            document.getElementById('btnEnviar').style.display = 'block';
+            document.getElementById('loading').style.display = 'none';
         }
-        return limpo; 
     }
 
-    // --- CARREGAMENTO DE DADOS (CACHE 30S E EAGER LOADING) ---
-    async function carregarDados(forcarUpdate = false) {
-        const agora = Date.now();
-        if (!forcarUpdate && todasRequisicoes.length > 0 && (agora - tempoUltimaBusca < 30000)) {
-            renderizarCards(todasRequisicoes); return;
-        }
-        try {
-            document.getElementById('cardsContainer').innerHTML = 'Carregando solicitações...';
-            const response = await fetch(URL_DO_GAS);
-            const dados = await response.json(); 
-            
-            const datalist = document.getElementById('historicoItens');
-            datalist.innerHTML = '';
-            dados.itensHistorico.forEach(item => { datalist.appendChild(new Option(item, item)); });
+    // --- PRÉ-INDEXAÇÃO E PREPARO DOS DADOS (Executa 1 única vez por atualização) ---
+    function prepararRequisicoes(listaOriginal) {
+        const total = listaOriginal.length;
+        const processadas = new Array(total);
 
-            todasRequisicoes = dados.requisicoes.reverse();
-            tempoUltimaBusca = Date.now();
-            renderizarCards(todasRequisicoes);
-        } catch (error) { document.getElementById('cardsContainer').innerHTML = 'Falha ao carregar.'; }
-    }
-
-    // --- FUNÇÃO PARA DESCOBRIR A COR DO STATUS ---
-    function obterClasseCorStatus(statusTexto) {
-        if (!statusTexto) return 'status-padrao';
-        
-        // Coloca tudo em minúsculas para não haver erros de digitação (ex: PENDENTE, pendente)
-        const s = statusTexto.toLowerCase().trim(); 
-        
-        if (s === 'pendente') return 'status-pendente';
-        if (s === 'aguardando aprovação') return 'status-aguardando';
-        if (s === 'em cotação') return 'status-cotacao';
-        if (s === 'pedido emitido') return 'status-pedido';
-        if (s === 'entregue') return 'status-entregue';
-        if (s === 'cancelado') return 'status-cancelado';
-        
-        return 'status-padrao'; // Cor padrão laranja se for um texto diferente
-    }
-
-    // --- RENDERIZAÇÃO DOS CARDS EXPANSÍVEIS ---
-    function renderizarCards(listaDeRequisicoes) {
-        const container = document.getElementById('cardsContainer');
-        container.innerHTML = '';
-
-        if (listaDeRequisicoes.length === 0) { container.innerHTML = 'Nenhuma requisição encontrada.'; return; }
-
-        listaDeRequisicoes.forEach(req => {
-            const id = req.ID || '--';
+        // Inverte em O(N) sem mutar o array original, colocando as mais recentes no topo
+        for (let idx = 0; idx < total; idx++) {
+            const req = listaOriginal[total - 1 - idx];
+            const idStr = String(req.ID || '--');
             const urgente = req.Urgente || 'Não';
             const unidade = req.Unidade || '--';
             const solicitante = req.Solicitante || '--';
-            const prazoFormatado = formatarDataBR(req.Prazo);
-            const linkAnexo = req.Anexos;
-            
-            // Separa os múltiplos anexos por \n ou vírgula e cria botões
-            let htmlBotaoAnexo = '';
-            if (linkAnexo) {
-                const listaLinks = linkAnexo.split(/\r?\n|,/).map(l => l.trim()).filter(l => l.startsWith('http'));
-                listaLinks.forEach((link, index) => {
-                    const textoBotao = listaLinks.length === 1 ? 'Ver Anexo' : `Anexo ${index + 1}`;
-                    htmlBotaoAnexo += `<a href="${link}" target="_blank" class="btn-anexo" onclick="event.stopPropagation();">${textoBotao}</a>`;
-                });
+            const prazoBR = formatarDataBR(req.Prazo);
+            const itensOriginais = Array.isArray(req.itens) ? req.itens : [];
+
+            let linksAnexo = [];
+            if (req.Anexos) {
+                linksAnexo = String(req.Anexos)
+                    .split(/\r?\n|,/)
+                    .map(l => l.trim())
+                    .filter(l => l.startsWith('http'));
             }
 
-            // Constrói as linhas da tabela de itens
-            let linhasItensHTML = '';
-            if (req.itens && req.itens.length > 0) {
-                linhasItensHTML = `<div class="linha-item-header">
-                                     <div>Nome do Item</div><div>Qtd</div><div>Comprador</div><div>Status</div><div>Nº Pedido</div><div>Previsão</div>
-                                   </div>`;
-                req.itens.forEach(item => {
-                    linhasItensHTML += `
-                        <div class="linha-item">
-                            <div data-label="Item">${item.nome}</div>
-                            <div data-label="Qtd">${item.qtd}</div>
-                            <div data-label="Comprador">${item.comprador}</div>
-                            <div data-label="Status"><span class="badge-status ${obterClasseCorStatus(item.status)}">${item.status}</span></div>
-                            <div data-label="Nº Pedido">${item.numeroPedido}</div>
-                            <div data-label="Previsão">${formatarDataBR(item.previsao)}</div>
-                        </div>`;
-                });
-            } else {
-                linhasItensHTML = `<div style="text-align: center; color: #666; padding: 10px;">Sem itens cadastrados nesta requisição.</div>`;
+            let textoItensBusca = '';
+            const itensFormatados = new Array(itensOriginais.length);
+            for (let j = 0; j < itensOriginais.length; j++) {
+                const it = itensOriginais[j];
+                const nome = it.nome || '--';
+                const qtd = it.qtd || '--';
+                const comprador = it.comprador || 'Pendente';
+                const status = it.status || 'Aguardando';
+                const numeroPedido = it.numeroPedido || '--';
+                const previsaoBR = formatarDataBR(it.previsao);
+
+                textoItensBusca += ` ${nome} ${comprador} ${status} ${numeroPedido}`;
+                itensFormatados[j] = {
+                    nome,
+                    qtd,
+                    comprador,
+                    status,
+                    classeStatus: obterClasseCorStatus(status),
+                    numeroPedido,
+                    previsaoBR
+                };
             }
 
-            const cardHTML = `
-                <div class="card">
-                    <div class="card-header" onclick="toggleCard('${id}')">
-                        <h4>Requisição #${id} - Urgente: ${urgente} <span id="chev-${id}" class="chevron">▼</span></h4>
-                        <div class="status-line">
-                            Contém ${req.itens ? req.itens.length : 0} item(ns) (Clique para expandir detalhes)
-                        </div>
-                        <div class="footer-line">
-                            <span>${unidade} | ${solicitante} | Prazo Geral: ${prazoFormatado}</span>
-                            <div class="btnsAnexo">${htmlBotaoAnexo}</div>
-                        </div>
-                    </div>
-                    <div class="card-body" id="body-${id}">
-                        <div class="tabela-itens">
-                            ${linhasItensHTML}
-                        </div>
-                    </div>
-                </div>
-            `;
-            container.innerHTML += cardHTML;
-        });
+            processadas[idx] = {
+                chave: idStr,
+                id: idStr,
+                urgente,
+                unidade,
+                solicitante,
+                prazoBR,
+                linksAnexo,
+                itens: itensFormatados,
+                _buscaId: normalizarBusca(idStr),
+                _buscaUnidade: normalizarBusca(unidade),
+                _buscaSolicitante: normalizarBusca(solicitante),
+                _buscaTodos: normalizarBusca(`${idStr} ${unidade} ${solicitante} ${urgente} ${prazoBR}${textoItensBusca}`)
+            };
+        }
+        return processadas;
     }
 
-    // --- LÓGICA DE PESQUISA AVANÇADA ---
-    function filtrarRequisicoes() {
-        const termo = document.getElementById('inputPesquisa').value.toLowerCase().trim();
-        const filtro = document.getElementById('filtroPesquisa').value;
+    function aplicarDadosRecebidos(dados, preservarPaginacao) {
+        if (Array.isArray(dados.itensHistorico)) {
+            itensHistoricoCache = dados.itensHistorico;
+            datalistPrecisaAtualizar = true;
+            if (!document.getElementById('telaNova').classList.contains('escondido')) {
+                garantirDatalistPopulado();
+            }
+        }
 
-        if (termo === '') { renderizarCards(todasRequisicoes); return; }
+        todasRequisicoes = prepararRequisicoes(Array.isArray(dados.requisicoes) ? dados.requisicoes : []);
+        filtrarRequisicoes(preservarPaginacao);
+    }
 
-        const listaFiltrada = todasRequisicoes.filter(req => {
-            if (filtro === 'id') return String(req.ID).toLowerCase().includes(termo);
-            if (filtro === 'unidade') return String(req.Unidade).toLowerCase().includes(termo);
-            if (filtro === 'solicitante') return String(req.Solicitante).toLowerCase().includes(termo);
-            
-            if (filtro === 'todos') {
-                let todoConteudo = `${req.ID} ${req.Unidade} ${req.Solicitante} ${req.Urgente} ${formatarDataBR(req.Prazo)}`.toLowerCase();
-                if (req.itens) {
-                    req.itens.forEach(i => {
-                        todoConteudo += ` ${i.nome} ${i.comprador} ${i.status}`;
-                    });
+    function mostrarSkeletonInicial() {
+        const container = document.getElementById('cardsContainer');
+        const sk = `<div class="skeleton-card"><div class="sk-line sk-title"></div><div class="sk-line sk-mid"></div><div class="sk-line sk-foot"></div></div>`;
+        container.innerHTML = sk + sk + sk + sk;
+    }
+
+    function definirEstadoBotaoSync(carregando) {
+        const btn = document.getElementById('btnAtualizarLista');
+        if (!btn) return;
+        btn.disabled = carregando;
+        btn.textContent = carregando ? 'Atualizando...' : '↻ Atualizar';
+    }
+
+    // --- CARREGAMENTO INSTANTÂNEO (CACHE LOCAL + ATUALIZAÇÃO EM SEGUNDO PLANO) ---
+    function hidratarCacheLocal() {
+        try {
+            const salvo = localStorage.getItem(CHAVE_CACHE_LOCAL);
+            if (!salvo) return false;
+            const dados = JSON.parse(salvo);
+            if (!dados || !Array.isArray(dados.requisicoes)) return false;
+            ultimoJsonBruto = salvo;
+            aplicarDadosRecebidos(dados, false);
+            return true;
+        } catch (_) {
+            return false;
+        }
+    }
+
+    async function carregarDados(forcarUpdate = false) {
+        const agora = Date.now();
+        if (!forcarUpdate && todasRequisicoes.length > 0 && (agora - tempoUltimaBusca < INTERVALO_CACHE_MS)) {
+            return;
+        }
+
+        if (buscaEmAndamento && !forcarUpdate) return buscaEmAndamento;
+
+        if (todasRequisicoes.length === 0) {
+            mostrarSkeletonInicial();
+        }
+        definirEstadoBotaoSync(true);
+
+        const url = forcarUpdate ? `${URL_DO_GAS}?nocache=1&t=${agora}` : URL_DO_GAS;
+
+        buscaEmAndamento = (async () => {
+            try {
+                const response = await fetch(url);
+                const textoJson = await response.text();
+                const dados = JSON.parse(textoJson);
+
+                tempoUltimaBusca = Date.now();
+
+                // Se os dados vieram idênticos ao que já está renderizado, evita re-renderizar o DOM
+                if (textoJson !== ultimoJsonBruto || todasRequisicoes.length === 0) {
+                    const jaTinhaCards = todasRequisicoes.length > 0;
+                    ultimoJsonBruto = textoJson;
+                    try { localStorage.setItem(CHAVE_CACHE_LOCAL, textoJson); } catch (_) {}
+                    aplicarDadosRecebidos(dados, jaTinhaCards);
                 }
-                return todoConteudo.toLowerCase().includes(termo);
+            } catch (error) {
+                if (todasRequisicoes.length === 0) {
+                    document.getElementById('cardsContainer').innerHTML = '<div style="text-align:center; padding: 20px;">Falha ao carregar solicitações. Clique em "Atualizar" para tentar novamente.</div>';
+                }
+            } finally {
+                definirEstadoBotaoSync(false);
+                buscaEmAndamento = null;
             }
-        });
-        renderizarCards(listaFiltrada);
+        })();
+
+        return buscaEmAndamento;
     }
 
-    window.onload = carregarDados;
-</script>
+    // --- CONSTRUÇÃO SOB DEMANDA DO HTML DOS ITENS DO CARD ---
+    function gerarHTMLItensCard(req) {
+        if (!req.itens || req.itens.length === 0) {
+            return `<div class="tabela-itens"><div style="text-align: center; color: #666; padding: 10px;">Sem itens cadastrados nesta requisição.</div></div>`;
+        }
 
-<div class="ajudabtn"><h4>Ajuda e dúvidas</h4></div>
-<a href="https://wa.me/5567996194026" target="_blank" class="btn-ajuda-float" title="Ajuda e Dúvidas">
-    <svg viewBox="0 0 24 24">
-        <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H5.2L4 17.2V4h16v12z"/>
-        <path d="M7 9h10v2H7zm0-3h10v2H7zm0 6h7v2H7z"/>
-    </svg>
-</a>
+        const linhas = new Array(req.itens.length + 1);
+        linhas[0] = `<div class="linha-item-header"><div>Nome do Item</div><div>Qtd</div><div>Comprador</div><div>Status</div><div>Nº Pedido</div><div>Previsão</div></div>`;
+
+        for (let i = 0; i < req.itens.length; i++) {
+            const item = req.itens[i];
+            linhas[i + 1] =
+                `<div class="linha-item">` +
+                    `<div data-label="Item">${escaparHTML(item.nome)}</div>` +
+                    `<div data-label="Qtd">${escaparHTML(item.qtd)}</div>` +
+                    `<div data-label="Comprador">${escaparHTML(item.comprador)}</div>` +
+                    `<div data-label="Status"><span class="badge-status ${item.classeStatus}">${escaparHTML(item.status)}</span></div>` +
+                    `<div data-label="Nº Pedido">${escaparHTML(item.numeroPedido)}</div>` +
+                    `<div data-label="Previsão">${escaparHTML(item.previsaoBR)}</div>` +
+                `</div>`;
+        }
+
+        return `<div class="tabela-itens">${linhas.join('')}</div>`;
+    }
+
+    function gerarHTMLCard(req, indiceNaLista) {
+        const estaAberto = cardsExpandidos.has(req.chave);
+        let htmlBotaoAnexo = '';
+
+        if (req.linksAnexo.length > 0) {
+            const totalLinks = req.linksAnexo.length;
+            const btns = new Array(totalLinks);
+            for (let i = 0; i < totalLinks; i++) {
+                const textoBotao = totalLinks === 1 ? 'Ver Anexo' : `Anexo ${i + 1}`;
+                btns[i] = `<a href="${escaparHTML(req.linksAnexo[i])}" target="_blank" rel="noopener" class="btn-anexo" data-link-anexo="1">${textoBotao}</a>`;
+            }
+            htmlBotaoAnexo = btns.join('');
+        }
+
+        const corpoHTML = estaAberto ? gerarHTMLItensCard(req) : '';
+        const attrRenderizado = estaAberto ? ' data-rendered="1"' : '';
+        const classeAberto = estaAberto ? ' aberto' : '';
+
+        return (
+            `<div class="card${classeAberto}" data-idx="${indiceNaLista}">` +
+                `<div class="card-header" data-toggle-card="1">` +
+                    `<h4>Requisição #${escaparHTML(req.id)} - Urgente: ${escaparHTML(req.urgente)} <span class="chevron">▼</span></h4>` +
+                    `<div class="status-line">Contém ${req.itens.length} item(ns) (Clique para expandir detalhes)</div>` +
+                    `<div class="footer-line">` +
+                        `<span>${escaparHTML(req.unidade)} | ${escaparHTML(req.solicitante)} | Prazo Geral: ${escaparHTML(req.prazoBR)}</span>` +
+                        `<div class="btnsAnexo">${htmlBotaoAnexo}</div>` +
+                    `</div>` +
+                `</div>` +
+                `<div class="card-body"${attrRenderizado}>${corpoHTML}</div>` +
+            `</div>`
+        );
+    }
+
+    // Delegação única de clique para expandir/recolher cards (evita listeners por card)
+    document.getElementById('cardsContainer').addEventListener('click', function(e) {
+        if (e.target.closest('[data-link-anexo]')) return;
+        const header = e.target.closest('[data-toggle-card]');
+        if (!header) return;
+
+        const cardEl = header.closest('.card');
+        if (!cardEl) return;
+
+        const idx = Number(cardEl.dataset.idx);
+        const req = listaAtivaRender[idx];
+        if (!req) return;
+
+        const bodyEl = cardEl.querySelector('.card-body');
+        const vaiAbrir = !cardEl.classList.contains('aberto');
+
+        if (vaiAbrir) {
+            if (!bodyEl.dataset.rendered) {
+                bodyEl.innerHTML = gerarHTMLItensCard(req);
+                bodyEl.dataset.rendered = '1';
+            }
+            cardEl.classList.add('aberto');
+            cardsExpandidos.add(req.chave);
+        } else {
+            cardEl.classList.remove('aberto');
+            cardsExpandidos.delete(req.chave);
+        }
+    });
+
+    // --- RENDERIZAÇÃO PAGINADA EM LOTE ÚNICO ---
+    function atualizarContadorEPaginacao() {
+        const contadorEl = document.getElementById('contadorRequisicoes');
+        const sentinela = document.getElementById('sentinelaScroll');
+        const total = listaAtivaRender.length;
+
+        if (contadorEl) {
+            contadorEl.textContent = total > 0 ? `${total} ${total === 1 ? 'requisição' : 'requisições'}` : '';
+        }
+
+        if (quantidadeRenderizada < total) {
+            const restantes = total - quantidadeRenderizada;
+            document.getElementById('btnCarregarMais').textContent = `Carregar mais (${restantes} restante${restantes === 1 ? '' : 's'})`;
+            sentinela.classList.remove('escondido');
+        } else {
+            sentinela.classList.add('escondido');
+        }
+    }
+
+    function renderizarCards(listaDeRequisicoes, alvoMinimo = TAMANHO_PAGINA) {
+        const container = document.getElementById('cardsContainer');
+        listaAtivaRender = listaDeRequisicoes;
+        quantidadeRenderizada = 0;
+
+        if (listaDeRequisicoes.length === 0) {
+            container.innerHTML = 'Nenhuma requisição encontrada.';
+            atualizarContadorEPaginacao();
+            return;
+        }
+
+        const limite = Math.min(Math.max(alvoMinimo, TAMANHO_PAGINA), listaDeRequisicoes.length);
+        const loteHTML = new Array(limite);
+        for (let i = 0; i < limite; i++) {
+            loteHTML[i] = gerarHTMLCard(listaDeRequisicoes[i], i);
+        }
+
+        container.innerHTML = loteHTML.join('');
+        quantidadeRenderizada = limite;
+        atualizarContadorEPaginacao();
+    }
+
+    function carregarMaisCards() {
+        if (quantidadeRenderizada >= listaAtivaRender.length) return;
+        const container = document.getElementById('cardsContainer');
+        const novoLimite = Math.min(quantidadeRenderizada + TAMANHO_PAGINA, listaAtivaRender.length);
+        const loteHTML = new Array(novoLimite - quantidadeRenderizada);
+
+        for (let i = quantidadeRenderizada; i < novoLimite; i++) {
+            loteHTML[i - quantidadeRenderizada] = gerarHTMLCard(listaAtivaRender[i], i);
+        }
+
+        container.insertAdjacentHTML('beforeend', loteHTML.join(''));
+        quantidadeRenderizada = novoLimite;
+        atualizarContadorEPaginacao();
+    }
+
+    // Rolagem infinita automática com IntersectionObserver
+    if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+            if (entries[0].isIntersecting) {
+                carregarMaisCards();
+            }
+        }, { rootMargin: '350px' });
+        observer.observe(document.getElementById('sentinelaScroll'));
+    }
+
+    // --- LÓGICA DE PESQUISA PRÉ-INDEXADA COM DEBOUNCE ---
+    function agendarFiltroRequisicoes() {
+        clearTimeout(timerDebounceBusca);
+        timerDebounceBusca = setTimeout(() => filtrarRequisicoes(false), 120);
+    }
+
+    function filtrarRequisicoes(preservarPaginacao = false) {
+        clearTimeout(timerDebounceBusca);
+        const termo = normalizarBusca(document.getElementById('inputPesquisa').value.trim());
+        const filtro = document.getElementById('filtroPesquisa').value;
+        const alvo = preservarPaginacao ? Math.max(quantidadeRenderizada, TAMANHO_PAGINA) : TAMANHO_PAGINA;
+
+        if (termo === '') {
+            renderizarCards(todasRequisicoes, alvo);
+            return;
+        }
+
+        const listaFiltrada = [];
+        for (let i = 0; i < todasRequisicoes.length; i++) {
+            const req = todasRequisicoes[i];
+            let bateu = false;
+
+            if (filtro === 'id') bateu = req._buscaId.includes(termo);
+            else if (filtro === 'unidade') bateu = req._buscaUnidade.includes(termo);
+            else if (filtro === 'solicitante') bateu = req._buscaSolicitante.includes(termo);
+            else bateu = req._buscaTodos.includes(termo);
+
+            if (bateu) listaFiltrada.push(req);
+        }
+
+        renderizarCards(listaFiltrada, alvo);
+    }
+
+    // Inicia imediatamente sem esperar por imagens ou Google Analytics (window.onload)
+    hidratarCacheLocal();
+    carregarDados(false);
+</script>
 
 </body>
 </html>
